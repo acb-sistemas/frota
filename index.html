@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3d21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Frota ACB</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: ferramenta de campo, rápida, no celular
+   IDEA o livro de bordo do veículo: saída, chegada, KM e fotos, com a placa Mercosul como marca
+   PICTURE a frota em placas reais (status de cada veículo) e as fotos do veículo lado a lado
+   COLOUR verde ACB #1a6b3a dominante, ouro #f59e0b de apoio, vermelho só para risco
+   TYPE system-ui (igual ao portal), pesos 800 nos títulos
+   LAYOUT celular: uma coluna, botões grandes; notebook: painel da diretoria em grade */
+:root{--bg:#f2f6f3;--card:#fff;--ink:#14201a;--ink2:#56645b;--line:#dbe5de;--green:#1a6b3a;--green2:#2d8a52;--gink:#1a6b3a;--soft:#e6f4eb;--gold:#f59e0b;--gsoft:#fef3c7;--gtext:#7a4a00;--red:#c62828;--rsoft:#fdeceb;--blue:#1d4ed8;--dark:#0f3d21}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1611;--card:#15211a;--ink:#e5eee8;--ink2:#a5b5ab;--line:#2a3b31;--gink:#62c98e;--soft:#173225;--gsoft:#3a2c0b;--gtext:#ffd27a;--red:#ff7b72;--rsoft:#3a1513;--blue:#8ab4ff}}
+:root[data-theme=dark]{--bg:#0d1611;--card:#15211a;--ink:#e5eee8;--ink2:#a5b5ab;--line:#2a3b31;--gink:#62c98e;--soft:#173225;--gsoft:#3a2c0b;--gtext:#ffd27a;--red:#ff7b72;--rsoft:#3a1513;--blue:#8ab4ff}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 system-ui,'Segoe UI',Roboto,sans-serif;overflow-x:clip;min-height:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--dark);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) 10px max(5vw,16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.top img{width:36px;height:36px;object-fit:contain;background:#fff;border-radius:8px;padding:2px}
+.top .logo-alt{width:36px;height:36px;border-radius:8px;background:var(--gold);color:var(--dark);font-weight:900;display:grid;place-items:center;font-size:13px}
+.top h1{font-size:17px;font-weight:800;line-height:1.1}
+.top small{display:block;font-size:12px;color:#bfe3cc;font-weight:500}
+.top .sp{flex:1}
+.top button{background:transparent;border:1px solid #ffffff55;color:#fff;border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer}
+.demo{background:var(--gsoft);color:var(--gtext);font-size:13px;padding:6px max(5vw,16px);text-align:center}
+main{max-width:1100px;margin:0 auto;padding:18px max(5vw,16px,env(safe-area-inset-left,0px)) 60px}
+.narrow{max-width:560px;margin:0 auto}
+h2{font-size:clamp(24px,5vw,32px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin-bottom:6px}
+h3{font-size:18px;font-weight:800;margin:22px 0 10px}
+.lead{color:var(--ink2);margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--green);color:#fff;font-weight:800;font-size:17px;cursor:pointer;padding:12px 16px}
+.btn:hover{background:var(--green2)}
+.btn:disabled{background:var(--line);color:var(--ink2);cursor:not-allowed}
+.btn.sec{background:var(--card);color:var(--gink);border:1.5px solid var(--gink)}
+.btn.gold{background:var(--gold);color:#3a2500}
+.btn.sm{min-height:40px;font-size:15px;width:auto;display:inline-flex}
+.link{background:none;border:0;color:var(--gink);font-weight:700;cursor:pointer;text-decoration:underline;padding:8px 0}
+label.f{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
+.hint{font-size:13px;color:var(--ink2);margin-top:4px}
+input[type=text],input[type=email],input[type=number],input[type=date],input[type=tel],select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gink);outline-offset:1px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 auto;min-height:46px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:15px}
+.seg button.on{background:var(--soft);border-color:var(--gink);color:var(--gink)}
+.seg button.on.bad{background:var(--rsoft);border-color:var(--red);color:var(--red)}
+.step{display:flex;gap:10px;align-items:center;margin:22px 0 8px;font-weight:800;font-size:17px}
+.step b{width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.plate{display:inline-flex;flex-direction:column;border:2px solid #222;border-radius:6px;background:#fff;color:#111;overflow:hidden;min-width:96px;text-align:center;flex:none}
+.plate i{background:#1f3c99;color:#fff;font-size:8px;font-style:normal;letter-spacing:1px;line-height:12px;font-weight:700}
+.plate span{font:800 17px/24px 'Arial Narrow',Arial,sans-serif;letter-spacing:1px;padding:0 6px}
+.veh{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
+.veh.on{border-color:var(--gink);background:var(--soft);outline:2px solid var(--gink)}
+.veh:disabled{opacity:.55;cursor:not-allowed}
+.veh .t{flex:1}
+.veh .t b{display:block;font-size:16px}
+.veh .t small{color:var(--ink2);font-size:13px;display:block}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:2px 9px;white-space:nowrap}
+.ok{background:var(--soft);color:var(--gink)}
+.warn{background:var(--gsoft);color:var(--gtext)}
+.bad{background:var(--rsoft);color:var(--red)}
+.mute{background:var(--bg);color:var(--ink2);border:1px solid var(--line)}
+.fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.foto{position:relative;aspect-ratio:4/3;border:2px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;background:var(--card);overflow:hidden;text-align:center;font-size:14px;font-weight:700;color:var(--ink2);padding:6px}
+.foto svg{width:46%;height:auto;color:var(--gink)}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.foto.tem{border-style:solid;border-color:var(--gink)}
+.foto.tem::after{content:'✓';position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:14px}
+.foto .req{font-size:11px;color:var(--red);font-weight:600}
+.foto input{display:none}
+.foto.wide{grid-column:1/-1;aspect-ratio:auto;min-height:130px}
+.kmbox{display:flex;align-items:center;gap:10px}
+.kmbox input{font-size:24px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.kmbox span{font-weight:800;color:var(--ink2)}
+.alerta{border-left:4px solid var(--gold);background:var(--gsoft);color:var(--gtext);padding:10px 12px;border-radius:8px;font-size:14px;margin-top:8px}
+.alerta.r{border-color:var(--red);background:var(--rsoft);color:var(--red)}
+.check{display:flex;gap:10px;align-items:flex-start;margin:18px 0;font-size:15px}
+.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--green)}
+.hero-cnh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cur{background:var(--dark);color:#fff;border:0}
+.cur small{color:#bfe3cc}
+.cur .big{font-size:22px;font-weight:800;margin:6px 0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.row:first-child{border-top:0}
+.row span:last-child{text-align:right;color:var(--ink2)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 16px;padding-bottom:4px}
+.tabs button{white-space:nowrap;border:1.5px solid var(--line);background:var(--card);border-radius:30px;padding:8px 16px;font-weight:700;cursor:pointer;font-size:15px}
+.tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--ink2)}
+.att{order:-1}
+@media(min-width:860px){.att{order:0}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:860px){.grid2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.frota{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.fv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.fv.uso{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
+.fv .h{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.fv small{color:var(--ink2);font-size:13px}
+.al{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
+.al:first-child{border-top:0}
+.al i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--gold)}
+.al i.r{background:var(--red)}
+.al i.b{background:var(--blue)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--ink2);font-weight:700;padding:8px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.clk{cursor:pointer}
+tr.clk:hover td{background:var(--soft)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700;color:var(--ink2)}.stack td.n{text-align:right}}
+.modal{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:env(safe-area-inset-top,0px) 0 0}
+.modal .in{background:var(--bg);width:100%;max-width:760px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:18px max(16px,4vw) calc(24px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.modal{align-items:center}.modal .in{border-radius:18px}}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cmp figure{margin:0}
+.cmp img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.cmp figcaption{font-size:12px;color:var(--ink2);margin-top:2px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:30;max-width:90vw;box-shadow:0 6px 20px #0004}
+.login-wrap{min-height:100%;display:flex;flex-direction:column}
+.login-hero{background:var(--dark);color:#fff;padding:calc(36px + env(safe-area-inset-top,0px)) max(5vw,16px) 70px;margin-top:calc(-1*env(safe-area-inset-top,0px))}
+.login-hero .lg{display:flex;gap:12px;align-items:center;margin-bottom:22px}
+.login-hero img{width:58px;height:58px;background:#fff;border-radius:12px;padding:4px;object-fit:contain}
+.login-hero h2{font-size:clamp(32px,8vw,46px);color:#fff}
+.login-hero p{color:#cfe8d8;max-width:30em}
+.login-card{margin:-48px auto 0;max-width:460px;width:calc(100% - 2*max(5vw,16px))}
+.road{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.road .plate{transform:rotate(-2deg)}
+.road .plate:nth-child(2){transform:rotate(1.5deg)}
+.road .plate:nth-child(3){transform:rotate(-1deg)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.quick button{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 12px;cursor:pointer;font-size:14px}
+.foot{font-size:13px;color:var(--ink2);text-align:center;margin:26px 0 10px}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+{
+const K='frotaACB_prototipo_v2';
+const DIA=864e5;
+const ENTREGA=[['sede','Devolvi na sede'],['condutor','Entreguei a outro condutor'],['outro','Deixei em outro local']];
+const ENT_TXT={sede:'Devolvido na sede',condutor:'Entregue a outro condutor',outro:'Deixado em outro local'};
+const PROJETOS=['Administrativo','SDA 2 (cisternas)','SDA 1','P1MC Ceará','Cisternas 16m³ e Calçadão','Quintais das Marias','Mulheres Cultivando Vidas','Assistência Social','Outro'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kmN=v=>Number(String(v).replace(/\D/g,''))||0;
+const nf=n=>Number(n||0).toLocaleString('pt-BR');
+const dt=ts=>new Date(ts).toLocaleDateString('pt-BR');
+const hr=ts=>new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const dth=ts=>dt(ts)+' '+hr(ts);
+const isoDia=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let D,S={tela:'login',aba:'geral',form:{}};
+
+/* ---------- desenhos ---------- */
+const ICO={
+ frente:'<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M10 30V20l6-12h32l6 12v10z"/><path d="M14 20h36"/><circle cx="18" cy="25" r="3"/><circle cx="46" cy="25" r="3"/><path d="M12 30v5h8v-5M44 30v5h8v-5"/></svg>',
+ lado:'<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M4 28v-7l8-2 8-9h22l10 9 8 2v7z"/><circle cx="16" cy="29" r="5" fill="var(--card)"/><circle cx="48" cy="29" r="5" fill="var(--card)"/></svg>',
+ capo:'<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M10 34V22h44v12z"/><path d="M10 22 18 4h28l8 18"/><path d="M26 28h12"/><path d="M32 10c-3 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1-4-4-8z" fill="currentColor"/></svg>',
+ painel:'<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 34a24 24 0 0 1 48 0z"/><path d="M32 34 42 18"/><path d="M20 30h4M40 30h4"/></svg>',
+ moto:'<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><circle cx="13" cy="28" r="8"/><circle cx="51" cy="28" r="8"/><path d="M13 28 24 14h12l6 6h-14l-6 8M42 20l9 8M40 10h6l4 8"/></svg>'
+};
+function svgFoto(txt,cor,moto){
+ const car=moto?'<circle cx="95" cy="150" r="26" fill="#222"/><circle cx="225" cy="150" r="26" fill="#222"/><path d="M95 150l40-50h50l40 50" stroke="#333" stroke-width="10" fill="none"/><rect x="140" y="80" width="60" height="25" rx="8" fill="'+cor+'"/>'
+  :'<rect x="40" y="90" width="240" height="60" rx="14" fill="'+cor+'"/><path d="M80 90l30-38h100l30 38z" fill="'+cor+'" opacity=".85"/><path d="M95 88l22-28h86l22 28z" fill="#bfe0f5"/><circle cx="95" cy="152" r="22" fill="#222"/><circle cx="225" cy="152" r="22" fill="#222"/>';
+ const s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect width="320" height="240" fill="#cfd8d3"/><rect y="170" width="320" height="70" fill="#9aa69f"/>'+car+'<rect x="0" y="206" width="320" height="34" fill="#0008"/><text x="12" y="229" font-family="Arial" font-size="16" fill="#fff">'+txt+' (foto de exemplo)</text></svg>';
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+const plate=p=>'<span class="plate"><i>BRASIL</i><span>'+esc(p)+'</span></span>';
+
+/* ---------- dados ---------- */
+function semente(){
+ const now=Date.now();
+ const V=[['ACB1A01','Fiat Strada 1.4','carro','Próprio','Branco',58210],['ACB1A02','Toyota Hilux 2.8 4x4','carro','Próprio','Prata',121480],['ACB1A03','Fiat Uno 1.0','carro','Próprio','Branco',96320],['ACB1A04','VW Saveiro 1.6','carro','Próprio','Branco',73045],['ACB1A05','Chevrolet S10 2.8','carro','Alugado','Preto',22410],['ACB1A06','Renault Duster 1.6','carro','Alugado','Cinza',18760],['ACB1A07','Fiat Mobi 1.0','carro','Alugado','Branco',9850],['ACB1A08','Fiat Toro 2.0','carro','Alugado','Vermelho',31200],['ACB1A09','Honda CG 160 Fan','moto','Próprio','Vermelha',40120],['ACB1A10','Honda CG 160 Fan','moto','Próprio','Preta',35990],['ACB1A11','Honda NXR 160 Bros','moto','Próprio','Branca',27330],['ACB1A12','Honda NXR 160 Bros','moto','Próprio','Vermelha',19870],['ACB1A13','Honda CG 160 Start','moto','Alugado','Preta',6540]];
+ const veiculos=V.map((v,i)=>({id:'v'+(i+1),placa:v[0],modelo:v[1],tipo:v[2],prop:v[3],cor:v[4],km:v[5],ultimoPor:'',ultimoEm:now-(i+2)*DIA}));
+ const c=(id,nome,email,cat,dias)=>({id,nome,email,cnh:{num:'0'+(482193650+id.length*7+nome.length),cat,val:isoDia(now+dias*DIA)},criadoEm:now-40*DIA});
+ const condutores=[c('c1','Ana Souza','ana.souza@acbcrato.org.br','AB',410),c('c2','Pedro Lima','pedro.lima@acbcrato.org.br','B',190),c('c3','Joana Alves','joana.alves@acbcrato.org.br','AB',12),c('c4','Carlos Melo','carlos.melo@acbcrato.org.br','A',-9),c('c5','Francisco Rocha','francisco.rocha@acbcrato.org.br','AB',800)];
+ const usos=[];
+ const add=(vi,ci,horasAtras,dur,km,rodou,extra={})=>{const v=veiculos[vi];const sTs=now-horasAtras*36e5;const moto=v.tipo==='moto';const cor={Branco:'#f4f4f4',Prata:'#b8bec4',Preto:'#333',Cinza:'#888',Vermelho:'#c33',Vermelha:'#c33',Preta:'#333',Branca:'#f4f4f4'}[v.cor]||'#999';
+  const f=t=>({frente:svgFoto(t+' frente',cor,moto),tr:svgFoto(t+' traseira',cor,moto),le:svgFoto(t+' lateral esq.',cor,moto),ld:svgFoto(t+' lateral dir.',cor,moto),extra:svgFoto(t+(moto?' painel':' capô aberto'),cor,moto)});
+  const u={id:uid(),vid:v.id,cid:condutores[ci].id,saida:{ts:sTs,km:km+(extra.div||0),kmAnterior:km,fotos:f('Saída'),agua:moto?'':(extra.agua||'ok'),usoDe:isoDia(sTs),usoAte:isoDia(sTs+(dur??8)*36e5),comb:'1/2',destino:extra.destino||'Visita técnica',projeto:extra.projeto||'SDA 2 (cisternas)',obs:extra.div?'Encontrei o veículo com KM maior que o registrado.':''},chegada:null};
+  if(dur!=null){u.chegada={ts:sTs+dur*36e5,km:km+(extra.div||0)+rodou,fotos:f('Chegada'),comb:'1/4',avaria:!!extra.avaria,avariaTxt:extra.avaria||'',local:'Sede da ACB',entrega:'Devolvido na sede',recebeu:'Diretoria Administrativa'};v.km=u.chegada.km;v.ultimoPor=condutores[ci].nome;v.ultimoEm=u.chegada.ts;v.recebeu='Diretoria Administrativa'}
+  else{v.km=u.saida.km}
+  usos.push(u)};
+ add(0,0,74,7,58210,142,{destino:'Araripe, visitas às famílias'});
+ add(1,1,52,9,121480,236,{destino:'Salitre, cisternas',div:38});
+ add(4,4,30,6,22410,118,{destino:'Crato, reunião no CRAS',projeto:'Assistência Social',avaria:'Pneu traseiro esquerdo baixo'});
+ add(8,0,27,4,40120,46,{destino:'Sítio Baixio do Muquém',projeto:'Quintais das Marias'});
+ add(2,2,26,5,96320,88,{destino:'Barbalha, banco',projeto:'Administrativo',agua:'baixo_nao'});
+ add(0,4,4.5,null,58352,0,{destino:'Araripe, entrega de material'});
+ add(9,0,15,null,35990,0,{destino:'Nova Olinda, visita',projeto:'Mulheres Cultivando Vidas'});
+ return {veiculos,condutores,usos,sessao:null};
+}
+let MEM=false;
+function carregar(){try{localStorage.setItem(K+'_t','1');localStorage.removeItem(K+'_t')}catch(e){MEM=true}try{const s=localStorage.getItem(K);D=s?JSON.parse(s):semente()}catch(e){D=semente()}}
+function salvar(){if(MEM)return true;try{localStorage.setItem(K,JSON.stringify(D));return true}catch(e){toast('A memória do modo demonstração encheu. Na Diretoria, use "Restaurar exemplo".');return false}}
+
+/* ---------- regras ---------- */
+const V=id=>D.veiculos.find(v=>v.id===id);
+const C=id=>D.condutores.find(c=>c.id===id);
+const aberto=vid=>D.usos.find(u=>u.vid===vid&&!u.chegada);
+const meuAberto=cid=>D.usos.find(u=>u.cid===cid&&!u.chegada);
+function diasCNH(c){if(!c.cnh)return null;return Math.floor((new Date(c.cnh.val+'T23:59:59')-Date.now())/DIA)}
+function stCNH(c){const d=diasCNH(c);if(d===null)return{cls:'mute',txt:'Sem CNH cadastrada'};if(d<0)return{cls:'bad',txt:'CNH vencida há '+(-d)+(d===-1?' dia':' dias')};if(d<=30)return{cls:'warn',txt:'CNH vence em '+d+(d===1?' dia':' dias')};return{cls:'ok',txt:'CNH válida até '+dt(c.cnh.val+'T12:00')}}
+const podeTipo=(c,t)=>c.cnh&&(t==='moto'?/A/.test(c.cnh.cat):/[BCDE]/.test(c.cnh.cat));
+
+/* ---------- telas ---------- */
+function topo(sub){const s=D.sessao;return '<header class="top"><img src="logo-acb.png" alt="ACB" onerror="this.outerHTML=\'<span class=logo-alt>ACB</span>\'"><div><h1>Frota ACB</h1><small>'+esc(sub)+'</small></div><span class="sp"></span>'+(s?'<button data-a="sair">Sair</button>':'')+'</header><div class="demo">Protótipo para o comitê. Dados e placas de exemplo, salvos só neste aparelho.</div>'}
+function render(){
+ const s=D.sessao;let h='';
+ if(!s)h=telaLogin();
+ else if(s.tipo==='dir')h=topo('Diretoria · painel')+'<main>'+telaDir()+'</main>';
+ else{const c=C(s.cid);
+  if(!c){D.sessao=null;salvar();return render()}
+  if(!c.cnh||S.tela==='cnh')h=topo(c.nome)+'<main class="narrow">'+telaCNH(c)+'</main>';
+  else if(S.tela==='saida')h=topo(c.nome)+'<main class="narrow">'+telaSaida(c)+'</main>';
+  else if(S.tela==='chegada')h=topo(c.nome)+'<main class="narrow">'+telaChegada(c)+'</main>';
+  else h=topo(c.nome)+'<main class="narrow">'+telaInicio(c)+'</main>'}
+ $('#app').innerHTML=h;window.scrollTo(0,0);
+}
+function telaLogin(){
+ const ex=D.condutores.slice(0,5).map(c=>'<button data-a="quick" data-id="'+c.id+'">'+esc(c.nome.split(' ')[0])+'</button>').join('');
+ return '<div class="login-wrap"><section class="login-hero"><div class="lg"><img src="logo-acb.png" alt="ACB" onerror="this.outerHTML=\'<span class=logo-alt style=width:58px;height:58px>ACB</span>\'"><div style="font-weight:700;color:#bfe3cc;font-size:14px">Associação Cristã de Base<br>Crato, Ceará</div></div><h2>Controle de uso dos veículos</h2><p>Saída e chegada registradas em menos de 2 minutos, com KM, fotos e conferência da CNH.</p><div class="road">'+plate('ACB1A01')+plate('ACB1A09')+plate('ACB1A05')+'</div></section>'+
+ '<div class="card login-card"><form id="fLogin"><label class="f" for="lNome">Seu nome</label><input id="lNome" type="text" autocomplete="name" placeholder="Nome e sobrenome"><label class="f" for="lEmail">E-mail institucional</label><input id="lEmail" type="email" autocomplete="email" placeholder="nome@acbcrato.org.br"><p class="hint">Na versão final, o acesso usa o mesmo login do Portal ACB.</p><div style="margin-top:16px"><button class="btn" type="submit">Entrar como condutor</button></div></form>'+
+ '<p class="hint" style="margin-top:16px">Demonstração rápida, entrar como:</p><div class="quick">'+ex+'</div>'+
+ '<div style="margin-top:14px"><button class="btn sec" data-a="dir">Entrar como Diretoria</button></div></div>'+
+ '<p class="foot">Sistema criado pela Diretoria de Projetos e pela Diretoria Administrativa da ACB.</p></div>';
+}
+function telaCNH(c){
+ const n=c.cnh||{};const cats=['A','B','AB','C','AC','D','AD','E','AE'];
+ return '<h2>'+(c.cnh?'Atualizar CNH':'Primeiro acesso')+'</h2><p class="lead">'+(c.cnh?'Informe os dados da CNH nova.':'Antes de usar um veículo, informe os dados da sua habilitação. É feito uma vez só, e a Diretoria é avisada quando ela estiver perto de vencer.')+'</p>'+
+ '<form id="fCnh" class="card"><label class="f" for="cNum">Número de registro da CNH</label><input id="cNum" type="tel" inputmode="numeric" maxlength="11" value="'+esc(n.num||'')+'" placeholder="11 dígitos"><p class="hint">Fica no canto da CNH, campo "Nº registro".</p>'+
+ '<label class="f">Categoria</label><div class="seg" id="cCat">'+cats.map(x=>'<button type="button" data-cat="'+x+'" class="'+(n.cat===x?'on':'')+'">'+x+'</button>').join('')+'</div>'+
+ '<label class="f" for="cVal">Validade</label><input id="cVal" type="date" value="'+esc(n.val||'')+'">'+
+ '<label class="check"><input type="checkbox" id="cDec"><span>Declaro que os dados são verdadeiros e que aviso a Diretoria se a CNH for suspensa.</span></label>'+
+ '<div id="cErr"></div><button class="btn" type="submit">Salvar CNH</button>'+(c.cnh?'<button type="button" class="link" data-a="home">Voltar</button>':'')+'</form>';
+}
+function telaInicio(c){
+ const st=stCNH(c);const u=meuAberto(c.id);const d=diasCNH(c);
+ let h='<h2>Olá, '+esc(c.nome.split(' ')[0])+'</h2>';
+ h+='<div class="card hero-cnh"><div><b>Sua habilitação</b><div class="hint">Categoria '+esc(c.cnh.cat)+' · nº '+esc(c.cnh.num)+'</div></div><span class="chip '+st.cls+'">'+st.txt+'</span></div>';
+ if(d<0)h+='<div class="alerta r"><b>Você não pode retirar veículos com a CNH vencida.</b> Procure a Diretoria Administrativa. Quando renovar, toque em "Atualizar CNH".</div>';
+ else if(d<=30)h+='<div class="alerta">Sua CNH vence em '+d+' dias. A Diretoria já foi avisada. Renove para não ficar sem poder dirigir.</div>';
+ if(u){const v=V(u.vid);h+='<div class="card cur" style="margin-top:12px"><small>Você está com o veículo desde '+dth(u.saida.ts)+'</small><div class="big">'+esc(v.modelo)+'</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+plate(v.placa)+'<span>KM na saída: <b>'+nf(u.saida.km)+'</b></span></div><p style="margin-top:6px;color:#cfe8d8">'+esc(u.saida.destino)+'</p></div><button class="btn gold" data-a="chegada">Registrar chegada</button>'}
+ else h+='<div style="margin-top:14px"><button class="btn" data-a="saida" '+(d<0?'disabled':'')+'>Retirar um veículo</button></div>';
+ const meus=D.usos.filter(x=>x.cid===c.id&&x.chegada).sort((a,b)=>b.saida.ts-a.saida.ts).slice(0,5);
+ h+='<h3>Minhas últimas viagens</h3><div class="card">'+(meus.length?meus.map(x=>{const v=V(x.vid);return '<div class="row"><span><b>'+esc(v.modelo)+'</b><br><small>'+dt(x.saida.ts)+' · '+esc(x.saida.destino)+'</small></span><span>'+nf(x.chegada.km-x.saida.km)+' km</span></div>'}).join(''):'<p class="hint">Nenhuma viagem registrada ainda.</p>')+'</div>';
+ h+='<button class="link" data-a="cnh">Atualizar CNH</button>';
+ return h;
+}
+function fotoSlot(k,nome,ico,req,cls){const f=S.form.fotos||{};return '<label class="foto '+(f[k]?'tem ':'')+(cls||'')+'">'+(f[k]?'<img src="'+f[k]+'" alt="">':ICO[ico]+'<span>'+nome+'</span>'+(req?'<span class="req">obrigatória</span>':''))+'<input type="file" accept="image/*" capture="environment" data-foto="'+k+'"></label>'}
+function slots(moto){return fotoSlot('frente','Frente','frente',1)+fotoSlot('tr','Traseira','frente',1)+fotoSlot('le','Lateral esquerda','lado',1)+fotoSlot('ld','Lateral direita','lado',1)+(moto?fotoSlot('extra','Painel com o KM','painel',1,'wide'):fotoSlot('extra','Capô aberto (reservatório de água)','capo',1,'wide'))}
+function telaSaida(c){
+ const f=S.form;const v=f.vid?V(f.vid):null;
+ const lista=D.veiculos.slice().sort((a,b)=>(!!aberto(a.id))-(!!aberto(b.id))||a.tipo.localeCompare(b.tipo)).map(x=>{const ab=aberto(x.id);const pode=podeTipo(c,x.tipo);const dis=ab||!pode;
+  return {dis,id:x.id,h:'<button class="veh '+(f.vid===x.id?'on':'')+'" data-a="veh" data-id="'+x.id+'" '+(dis?'disabled':'')+'>'+plate(x.placa)+'<span class="t"><b>'+esc(x.modelo)+'</b><small>'+(x.tipo==='moto'?'Moto':'Carro')+' · '+esc(x.prop)+'</small>'+(ab?'<small>Com '+esc(C(ab.cid).nome.split(' ')[0])+'</small>':!pode?'<small>Precisa CNH '+(x.tipo==='moto'?'A':'B')+'</small>':'')+'</span>'+(dis?'':'<span class="chip ok">Livre</span>')+'</button>'}});
+ const livres=lista.filter(x=>!x.dis),ocup=lista.filter(x=>x.dis);
+ const escolha=v?lista.find(x=>x.id===v.id).h+'<button class="link" data-a="trocar">Trocar veículo</button>':livres.map(x=>x.h).join('')+(ocup.length?'<details style="margin-top:6px"><summary class="hint" style="cursor:pointer;padding:6px 0">Indisponíveis para você agora ('+ocup.length+')</summary>'+ocup.map(x=>x.h).join('')+'</details>':'');
+ let h='<button class="link" data-a="home">← Voltar</button><h2>Retirar veículo</h2><p class="lead">Preencha na frente do veículo, antes de sair.</p>';
+ h+='<div class="step"><b>1</b>Qual veículo?</div>'+escolha;
+ if(v){const moto=v.tipo==='moto';
+  h+='<div class="step"><b>2</b>KM no painel</div><div class="card"><div class="kmbox"><input id="sKm" type="text" inputmode="numeric" autocomplete="off" maxlength="9" value="'+nf(f.km??v.km)+'"><span>km</span></div><p class="hint">Já preenchido com o último KM registrado'+(v.ultimoPor?' por '+esc(v.ultimoPor):'')+' em '+dt(v.ultimoEm)+' ('+nf(v.km)+' km). Se o painel mostrar outro número, corrija.</p><div id="kmAviso"></div></div>';
+  h+='<div class="step"><b>3</b>Fotos do veículo</div><div class="fotos">'+slots(moto)+'</div><p class="hint">Toque em cada quadro para abrir a câmera.</p>';
+  if(!moto)h+='<div class="step"><b>4</b>Nível da água do radiador</div><div class="seg" id="sAgua">'+[['ok','No nível'],['baixo_comp','Estava baixo, completei'],['baixo_nao','Baixo, não completei']].map(a=>'<button type="button" data-agua="'+a[0]+'" class="'+(f.agua===a[0]?'on'+(a[0]==='baixo_nao'?' bad':''):'')+'">'+a[1]+'</button>').join('')+'</div>';
+  h+='<div class="step"><b>'+(moto?4:5)+'</b>Combustível</div><div class="seg" id="sComb">'+['Reserva','1/4','1/2','3/4','Cheio'].map(a=>'<button type="button" data-comb="'+a+'" class="'+(f.comb===a?'on':'')+'">'+a+'</button>').join('')+'</div>';
+  h+='<div class="step"><b>'+(moto?5:6)+'</b>Para onde vai?</div><input id="sDest" type="text" placeholder="Ex.: Araripe, visita às famílias" value="'+esc(f.destino||'')+'"><label class="f">Data de uso</label><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><div><span class="hint">Saída</span><input id="sDe" type="date" value="'+esc(f.usoDe||isoDia(Date.now()))+'"></div><div><span class="hint">Devolução prevista</span><input id="sAte" type="date" value="'+esc(f.usoAte||isoDia(Date.now()))+'"></div></div><label class="f" for="sProj">Projeto</label><select id="sProj">'+PROJETOS.map(p=>'<option'+(f.projeto===p?' selected':'')+'>'+p+'</option>').join('')+'</select>';
+  h+='<label class="check"><input type="checkbox" id="sDec"'+(f.dec?' checked':'')+'><span>Confirmo que conferi o veículo, que as fotos mostram como ele está agora e que estou com a CNH válida.</span></label><div id="sErr"></div><button class="btn" data-a="salvarSaida">Registrar saída</button>'}
+ return h;
+}
+function telaChegada(c){
+ const u=meuAberto(c.id);if(!u){S.tela='home';return telaInicio(c)}const v=V(u.vid);const f=S.form;const moto=v.tipo==='moto';
+ let h='<button class="link" data-a="home">← Voltar</button><h2>Registrar chegada</h2><div class="card" style="display:flex;gap:12px;align-items:center">'+plate(v.placa)+'<div><b>'+esc(v.modelo)+'</b><div class="hint">Saiu '+dth(u.saida.ts)+' com '+nf(u.saida.km)+' km</div></div></div>';
+ h+='<div class="step"><b>1</b>KM no painel agora</div><div class="card"><div class="kmbox"><input id="cKm" type="text" inputmode="numeric" autocomplete="off" maxlength="9" value="'+(f.km?nf(f.km):'')+'" placeholder="'+nf(u.saida.km)+'"><span>km</span></div><div id="kmRodado" class="hint"></div></div>';
+ h+='<div class="step"><b>2</b>Fotos na chegada</div><div class="fotos">'+slots(moto)+'</div>';
+ h+='<div class="step"><b>3</b>Combustível</div><div class="seg" id="sComb">'+['Reserva','1/4','1/2','3/4','Cheio'].map(a=>'<button type="button" data-comb="'+a+'" class="'+(f.comb===a?'on':'')+'">'+a+'</button>').join('')+'</div>';
+ h+='<div class="step"><b>4</b>Teve algum problema?</div><div class="seg" id="sAv"><button type="button" data-av="0" class="'+(f.avaria===false?'on':'')+'">Não, tudo certo</button><button type="button" data-av="1" class="'+(f.avaria?'on bad':'')+'">Sim, avaria ou problema</button></div>'+(f.avaria?'<textarea id="cAvTxt" rows="3" style="margin-top:8px" placeholder="Descreva o que aconteceu">'+esc(f.avariaTxt||'')+'</textarea>':'');
+ h+='<div class="step"><b>5</b>Tipo de entrega</div><div class="seg" id="sEnt">'+ENTREGA.map(o=>'<button type="button" data-ent="'+o[0]+'" class="'+(f.entrega===o[0]?'on':'')+'">'+o[1]+'</button>').join('')+'</div>';
+ if(f.entrega){const ops=f.entrega==='condutor'?D.condutores.filter(x=>x.id!==c.id&&diasCNH(x)>=0).map(x=>x.nome):['Diretoria Administrativa','Diretoria de Projetos','Coordenação do projeto'].concat(D.condutores.filter(x=>x.id!==c.id).map(x=>x.nome));
+  h+='<label class="f" for="cRec">'+(f.entrega==='condutor'?'Para qual condutor você entregou?':'Quem recebeu o veículo e a chave?')+'</label><select id="cRec"><option value="">Escolha</option>'+ops.map(o=>'<option'+(f.recebeu===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'+(f.entrega==='outro'?'<input id="cLocalTxt" type="text" style="margin-top:8px" placeholder="Onde o veículo ficou?" value="'+esc(f.localTxt||'')+'">':'')+(f.entrega==='condutor'?'<p class="hint">Só aparecem condutores com CNH válida. O próximo condutor ainda precisa registrar a saída dele com as fotos.</p>':'')}
+ h+='<div id="sErr" style="margin-top:12px"></div><div style="margin-top:14px"><button class="btn gold" data-a="salvarChegada">Registrar chegada</button></div>';
+ return h;
+}
+/* ---------- diretoria ---------- */
+function alertas(){
+ const A=[];const now=Date.now();
+ D.condutores.forEach(c=>{const d=diasCNH(c);if(d===null)return;if(d<0)A.push({r:1,o:0,t:'<b>'+esc(c.nome)+'</b>: CNH vencida há '+(-d)+' dias. Bloqueado(a) para retirar veículo.'});else if(d<=30)A.push({r:0,o:1,t:'<b>'+esc(c.nome)+'</b>: CNH vence em '+d+' dias ('+dt(c.cnh.val+'T12:00')+').'})});
+ D.usos.forEach(u=>{const v=V(u.vid),c=C(u.cid);const dv=u.saida.km-u.saida.kmAnterior;
+  if(dv>0)A.push({r:1,o:2,t:'<b>'+esc(v.placa)+'</b> rodou <b>'+nf(dv)+' km sem registro</b> antes da saída de '+esc(c.nome)+' em '+dth(u.saida.ts)+'.'});
+  if(!u.chegada&&u.saida.usoAte&&u.saida.usoAte<isoDia(now))A.push({r:1,o:3,t:'<b>'+esc(v.placa)+'</b>: a devolução estava prevista para '+dt(u.saida.usoAte+'T12:00')+' e ainda não foi registrada ('+esc(c.nome)+').'});
+  else if(!u.chegada&&now-u.saida.ts>12*36e5)A.push({r:0,o:3,t:'<b>'+esc(v.placa)+'</b> está com '+esc(c.nome)+' há '+Math.floor((now-u.saida.ts)/36e5)+' horas sem registrar chegada.'});
+  if(u.chegada&&u.chegada.avaria)A.push({r:1,o:4,t:'<b>'+esc(v.placa)+'</b>: avaria informada por '+esc(c.nome)+': "'+esc(u.chegada.avariaTxt)+'".'});
+  if(u.saida.agua==='baixo_nao')A.push({r:0,o:5,t:'<b>'+esc(v.placa)+'</b>: água do radiador baixa e não completada ('+esc(c.nome)+', '+dt(u.saida.ts)+').'})});
+ return A.sort((a,b)=>b.r-a.r||a.o-b.o);
+}
+function telaDir(){
+ const tabs=[['geral','Visão geral'],['usos','Histórico de uso'],['cond','Condutores'],['veic','Veículos']];
+ let h='<h2>Painel da frota</h2><p class="lead">Quem está com cada veículo, o que precisa de atenção e o histórico completo.</p><div class="tabs">'+tabs.map(t=>'<button data-a="aba" data-id="'+t[0]+'" class="'+(S.aba===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
+ if(S.aba==='geral'){
+  const emUso=D.veiculos.filter(v=>aberto(v.id)).length;const A=alertas();const mes=D.usos.filter(u=>u.chegada&&Date.now()-u.saida.ts<30*DIA).reduce((s,u)=>s+(u.chegada.km-u.saida.km),0);
+  h+='<div class="kpis"><div class="kpi"><b>'+(D.veiculos.length-emUso)+'</b><span>de '+D.veiculos.length+' veículos livres</span></div><div class="kpi"><b>'+emUso+'</b><span>em uso agora</span></div><div class="kpi"><b style="color:var(--red)">'+A.filter(a=>a.r).length+'</b><span>alertas graves</span></div><div class="kpi"><b>'+nf(mes)+'</b><span>km rodados em 30 dias</span></div></div>';
+  h+='<div class="grid2"><div><h3 style="margin-top:0">Frota agora</h3><div class="frota">'+D.veiculos.map(v=>{const u=aberto(v.id);return '<div class="fv '+(u?'uso':'')+'"><div class="h">'+plate(v.placa)+(u?'<span class="chip warn">Em uso</span>':'<span class="chip ok">Livre</span>')+'</div><div><b>'+esc(v.modelo)+'</b><br><small>'+(v.tipo==='moto'?'Moto':'Carro')+' · '+esc(v.prop)+' · '+nf(v.km)+' km</small></div><small>'+(u?'Com <b>'+esc(C(u.cid).nome)+'</b> desde '+dth(u.saida.ts)+' · '+esc(u.saida.destino)+(u.saida.usoAte?' · volta prevista '+dt(u.saida.usoAte+'T12:00'):''):'Último uso: '+(v.ultimoPor?esc(v.ultimoPor)+', ':'')+dt(v.ultimoEm)+(v.recebeu?' · recebido por '+esc(v.recebeu):''))+'</small></div>'}).join('')+'</div></div>';
+  h+='<div class="att"><h3 style="margin-top:0">Precisa de atenção</h3><div class="card">'+(A.length?A.map(a=>'<div class="al"><i class="'+(a.r?'r':'')+'"></i><span>'+a.t+'</span></div>').join(''):'<p class="hint">Nada pendente.</p>')+'</div><div class="card" style="font-size:14px;color:var(--ink2)"><b style="color:var(--ink)">Aviso por e-mail.</b> Na versão final, a Diretoria recebe um e-mail quando faltar 30 dias e 7 dias para a CNH de alguém vencer, e no dia em que ela vence. O condutor com CNH vencida fica bloqueado automaticamente.</div></div></div>';
+ }
+ if(S.aba==='usos'){
+  const fv=S.filtroV||'';const us=D.usos.filter(u=>!fv||u.vid===fv).sort((a,b)=>b.saida.ts-a.saida.ts);
+  h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px"><select id="fVeic" style="max-width:320px"><option value="">Todos os veículos</option>'+D.veiculos.map(v=>'<option value="'+v.id+'"'+(fv===v.id?' selected':'')+'>'+esc(v.placa+' · '+v.modelo)+'</option>').join('')+'</select><button class="btn sec sm" data-a="csv">Baixar planilha (CSV)</button></div>';
+  h+='<div class="card scroll" style="padding:6px 10px"><table class="stack"><thead><tr><th>Saída</th><th>Veículo</th><th>Condutor</th><th>Destino</th><th style="text-align:right">KM saída</th><th style="text-align:right">KM chegada</th><th style="text-align:right">Rodado</th><th>Recebido por</th><th>Situação</th></tr></thead><tbody>'+us.map(u=>{const v=V(u.vid),c=C(u.cid);const dv=u.saida.km-u.saida.kmAnterior;
+   const sit=!u.chegada?'<span class="chip warn">Em uso</span>':u.chegada.avaria?'<span class="chip bad">Avaria</span>':'<span class="chip ok">Ok</span>';
+   return '<tr class="clk" data-a="ver" data-id="'+u.id+'"><td data-l="Saída">'+dth(u.saida.ts)+'</td><td data-l="Veículo"><b>'+esc(v.placa)+'</b> '+esc(v.modelo)+'</td><td data-l="Condutor">'+esc(c.nome)+'</td><td data-l="Destino">'+esc(u.saida.destino)+'</td><td class="n" data-l="KM saída">'+nf(u.saida.km)+(dv>0?' <span class="chip bad">+'+nf(dv)+'</span>':'')+'</td><td class="n" data-l="KM chegada">'+(u.chegada?nf(u.chegada.km):'–')+'</td><td class="n" data-l="Rodado">'+(u.chegada?nf(u.chegada.km-u.saida.km)+' km':'–')+'</td><td data-l="Recebido por">'+(u.chegada?esc(u.chegada.recebeu||'–'):'–')+'</td><td data-l="Situação">'+sit+'</td></tr>'}).join('')+'</tbody></table></div><p class="hint">Toque numa linha para ver as fotos de saída e chegada. O selo vermelho no KM mostra quilômetros rodados sem registro.</p>';
+ }
+ if(S.aba==='cond'){
+  const cs=D.condutores.slice().sort((a,b)=>(diasCNH(a)??-1e9)-(diasCNH(b)??-1e9));
+  h+='<div class="card scroll" style="padding:6px 10px"><table class="stack"><thead><tr><th>Condutor</th><th>E-mail</th><th>CNH nº</th><th>Cat.</th><th>Validade</th><th>Situação</th><th style="text-align:right">Viagens</th></tr></thead><tbody>'+cs.map(c=>{const st=stCNH(c);return '<tr><td data-l="Condutor"><b>'+esc(c.nome)+'</b></td><td data-l="E-mail">'+esc(c.email)+'</td><td data-l="CNH nº">'+esc(c.cnh?c.cnh.num:'–')+'</td><td data-l="Cat.">'+esc(c.cnh?c.cnh.cat:'–')+'</td><td data-l="Validade">'+(c.cnh?dt(c.cnh.val+'T12:00'):'–')+'</td><td data-l="Situação"><span class="chip '+st.cls+'">'+st.txt+'</span></td><td class="n" data-l="Viagens">'+D.usos.filter(u=>u.cid===c.id).length+'</td></tr>'}).join('')+'</tbody></table></div><p class="hint">A lista começa por quem tem a CNH mais perto de vencer.</p>';
+ }
+ if(S.aba==='veic'){
+  h+='<div class="grid2"><div class="card scroll" style="padding:6px 10px"><table class="stack"><thead><tr><th>Placa</th><th>Modelo</th><th>Tipo</th><th>Propriedade</th><th style="text-align:right">KM atual</th></tr></thead><tbody>'+D.veiculos.map(v=>'<tr><td data-l="Placa"><b>'+esc(v.placa)+'</b></td><td data-l="Modelo">'+esc(v.modelo)+' · '+esc(v.cor)+'</td><td data-l="Tipo">'+(v.tipo==='moto'?'Moto':'Carro')+'</td><td data-l="Propriedade">'+esc(v.prop)+'</td><td class="n" data-l="KM atual">'+nf(v.km)+'</td></tr>').join('')+'</tbody></table></div>';
+  h+='<form id="fVeicNovo" class="card"><b>Cadastrar veículo</b><label class="f" for="nPlaca">Placa</label><input id="nPlaca" type="text" maxlength="8" placeholder="ABC1D23" style="text-transform:uppercase"><label class="f" for="nModelo">Modelo</label><input id="nModelo" type="text" placeholder="Ex.: Fiat Strada 1.4"><label class="f" for="nCor">Cor</label><input id="nCor" type="text"><label class="f" for="nTipo">Tipo</label><select id="nTipo"><option value="carro">Carro</option><option value="moto">Moto</option></select><label class="f" for="nProp">Propriedade</label><select id="nProp"><option>Próprio</option><option>Alugado</option></select><label class="f" for="nKm">KM atual</label><input id="nKm" type="number" inputmode="numeric"><div id="nErr"></div><div style="margin-top:14px"><button class="btn" type="submit">Cadastrar</button></div></form></div>';
+ }
+ h+='<p class="foot"><button class="link" data-a="reset">Restaurar dados de exemplo</button></p>';
+ return h;
+}
+function verUso(id){
+ const u=D.usos.find(x=>x.id===id);const v=V(u.vid),c=C(u.cid);const moto=v.tipo==='moto';
+ const nomes=[['frente','Frente'],['tr','Traseira'],['le','Lateral esq.'],['ld','Lateral dir.'],['extra',moto?'Painel':'Capô aberto']];
+ const agua={ok:'No nível',baixo_comp:'Baixo, completou',baixo_nao:'Baixo, não completou'}[u.saida.agua]||'Não se aplica (moto)';
+ let h='<div class="modal" data-a="fechar"><div class="in"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'+plate(v.placa)+'<button class="btn sec sm" data-a="fechar">Fechar</button></div><h3>'+esc(v.modelo)+' com '+esc(c.nome)+'</h3>';
+ h+='<div class="card"><div class="row"><span>Saída</span><span>'+dth(u.saida.ts)+' · '+nf(u.saida.km)+' km</span></div><div class="row"><span>Último KM registrado antes</span><span>'+nf(u.saida.kmAnterior)+' km</span></div><div class="row"><span>Chegada</span><span>'+(u.chegada?dth(u.chegada.ts)+' · '+nf(u.chegada.km)+' km':'Ainda em uso')+'</span></div><div class="row"><span>Data de uso prevista</span><span>'+(u.saida.usoDe?dt(u.saida.usoDe+'T12:00')+' a '+dt(u.saida.usoAte+'T12:00'):'–')+'</span></div><div class="row"><span>Destino e projeto</span><span>'+esc(u.saida.destino)+' · '+esc(u.saida.projeto)+'</span></div><div class="row"><span>Água do radiador</span><span>'+agua+'</span></div><div class="row"><span>Combustível</span><span>'+esc(u.saida.comb)+(u.chegada?' → '+esc(u.chegada.comb):'')+'</span></div>'+(u.chegada?'<div class="row"><span>Problema na viagem</span><span>'+(u.chegada.avaria?esc(u.chegada.avariaTxt):'Nenhum')+'</span></div><div class="row"><span>Tipo de entrega</span><span>'+esc(u.chegada.entrega||'–')+'</span></div><div class="row"><span>Quem recebeu</span><span>'+esc(u.chegada.recebeu||'–')+'</span></div><div class="row"><span>Onde ficou</span><span>'+esc(u.chegada.local)+'</span></div>':'')+(u.saida.obs?'<div class="row"><span>Observação</span><span>'+esc(u.saida.obs)+'</span></div>':'')+'</div>';
+ h+='<h3>Fotos: saída × chegada</h3>'+nomes.map(n=>'<div class="cmp" style="margin-bottom:8px"><figure><img src="'+u.saida.fotos[n[0]]+'" alt=""><figcaption>'+n[1]+', saída</figcaption></figure><figure>'+(u.chegada?'<img src="'+u.chegada.fotos[n[0]]+'" alt=""><figcaption>'+n[1]+', chegada</figcaption>':'<figcaption style="padding-top:30%">Aguardando chegada</figcaption>')+'</figure></div>').join('');
+ const m=document.createElement('div');m.id='modal';m.innerHTML=h+'</div></div>';document.body.appendChild(m);
+}
+
+/* ---------- ações ---------- */
+function toast(t){const o=document.querySelector('.toast');if(o)o.remove();const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
+function erro(sel,t){const e=$(sel);if(e){e.innerHTML='<div class="alerta r">'+t+'</div>';e.scrollIntoView({block:'center',behavior:'smooth'})}}
+function guardaCampos(){const g=(id,k,num)=>{const e=document.getElementById(id);if(e)S.form[k]=num?(kmN(e.value)||undefined):e.value};g('sKm','km',1);g('cKm','km',1);g('sDest','destino');g('sDe','usoDe');g('sAte','usoAte');g('cRec','recebeu');g('sProj','projeto');g('cAvTxt','avariaTxt');g('cLocalTxt','localTxt');const d=$('#sDec');if(d)S.form.dec=d.checked}
+function reduz(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const M=720;const k=Math.min(1,M/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);x.fillStyle='#0008';x.fillRect(0,cv.height-26,cv.width,26);x.fillStyle='#fff';x.font='15px Arial';x.fillText(new Date().toLocaleString('pt-BR'),8,cv.height-8);ok(cv.toDataURL('image/jpeg',.6))};im.src=r.result};r.readAsDataURL(file)})}
+function cheio(f,moto){return ['frente','tr','le','ld','extra'].every(k=>f.fotos&&f.fotos[k])}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a],[data-cat],[data-agua],[data-comb],[data-av],[data-ent]');if(!b)return;
+ if(b.dataset.cat){document.querySelectorAll('#cCat button').forEach(x=>x.classList.toggle('on',x===b));return}
+ if(b.dataset.agua){guardaCampos();S.form.agua=b.dataset.agua;render();$('#sAgua').scrollIntoView({block:'center'});return}
+ if(b.dataset.comb){guardaCampos();S.form.comb=b.dataset.comb;render();$('#sComb').scrollIntoView({block:'center'});return}
+ if(b.dataset.ent){guardaCampos();if(S.form.entrega!==b.dataset.ent)S.form.recebeu='';S.form.entrega=b.dataset.ent;render();$('#sEnt').scrollIntoView({block:'center'});return}
+ if(b.dataset.av){guardaCampos();S.form.avaria=b.dataset.av==='1';render();$('#sAv').scrollIntoView({block:'center'});return}
+ const a=b.dataset.a;
+ if(a==='fechar'){if(e.target===b){const m=$('#modal');if(m)m.remove()}return}
+ if(a==='quick'){D.sessao={tipo:'cond',cid:b.dataset.id};S.tela='home';salvar();render()}
+ if(a==='dir'){D.sessao={tipo:'dir'};S.aba='geral';salvar();render()}
+ if(a==='sair'){D.sessao=null;S={tela:'login',aba:'geral',form:{}};salvar();render()}
+ if(a==='home'){S.tela='home';S.form={};render()}
+ if(a==='cnh'){S.tela='cnh';render()}
+ if(a==='saida'){S.tela='saida';S.form={fotos:{}};render()}
+ if(a==='chegada'){S.tela='chegada';S.form={fotos:{}};render()}
+ if(a==='veh'){S.form={fotos:{},vid:b.dataset.id};render();const k=$('#sKm');if(k)k.closest('.card').scrollIntoView({block:'center'})}
+ if(a==='trocar'){S.form={fotos:{}};render()}
+ if(a==='aba'){S.aba=b.dataset.id;render()}
+ if(a==='ver')verUso(b.dataset.id);
+ if(a==='reset'){if(b.dataset.ok){D=semente();D.sessao={tipo:'dir'};salvar();toast('Dados de exemplo restaurados.');render()}else{b.dataset.ok=1;b.textContent='Toque de novo para confirmar: apaga o que foi registrado neste aparelho'}}
+ if(a==='csv'){const L=[['saida','placa','modelo','condutor','destino','projeto','km_anterior','km_saida','km_sem_registro','agua','uso_de','uso_ate','chegada','km_chegada','km_rodado','avaria','tipo_entrega','quem_recebeu']];D.usos.forEach(u=>{const v=V(u.vid),c=C(u.cid);L.push([dth(u.saida.ts),v.placa,v.modelo,c.nome,u.saida.destino,u.saida.projeto,u.saida.kmAnterior,u.saida.km,u.saida.km-u.saida.kmAnterior,u.saida.agua,u.saida.usoDe||'',u.saida.usoAte||'',u.chegada?dth(u.chegada.ts):'',u.chegada?u.chegada.km:'',u.chegada?u.chegada.km-u.saida.km:'',u.chegada&&u.chegada.avaria?u.chegada.avariaTxt:'',u.chegada?u.chegada.entrega:'',u.chegada?u.chegada.recebeu:''])});const csv='﻿'+L.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n');const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));l.download='uso-veiculos-acb.csv';document.body.appendChild(l);l.click();l.remove();toast('Planilha gerada.')}
+ if(a==='salvarSaida'){guardaCampos();const c=C(D.sessao.cid),f=S.form,v=V(f.vid);const moto=v.tipo==='moto';
+  if(diasCNH(c)<0)return erro('#sErr','CNH vencida. Não é possível retirar o veículo.');
+  if(aberto(v.id))return erro('#sErr','Esse veículo acabou de ser retirado por outra pessoa.');
+  if(!f.km)return erro('#sErr','Informe o KM do painel.');
+  if(f.km<v.km)return erro('#sErr','O KM não pode ser menor que o último registrado ('+nf(v.km)+' km). Confira o painel.');
+  if(!cheio(f,moto))return erro('#sErr','Faltam fotos. São 5 obrigatórias: frente, traseira, as duas laterais e '+(moto?'o painel.':'o capô aberto.'));
+  if(!moto&&!f.agua)return erro('#sErr','Informe o nível da água do radiador.');
+  if(!f.comb)return erro('#sErr','Informe o combustível.');
+  if(!f.destino)return erro('#sErr','Informe para onde vai.');
+  if(!f.usoDe||!f.usoAte||f.usoAte<f.usoDe)return erro('#sErr','Confira a data de uso: a devolução não pode ser antes da saída.');
+  if(!f.dec)return erro('#sErr','Marque a confirmação antes de registrar.');
+  D.usos.push({id:uid(),vid:v.id,cid:c.id,saida:{ts:Date.now(),km:f.km,kmAnterior:v.km,fotos:f.fotos,agua:moto?'':f.agua,comb:f.comb,usoDe:f.usoDe,usoAte:f.usoAte,destino:f.destino,projeto:f.projeto||PROJETOS[0],obs:f.km>v.km?'KM do painel maior que o último registro.':''},chegada:null});
+  const ant=v.km;v.km=f.km;
+  if(!salvar()){D.usos.pop();v.km=ant;return}
+  S.tela='home';S.form={};render();toast('Saída registrada. Boa viagem!')}
+ if(a==='salvarChegada'){guardaCampos();const c=C(D.sessao.cid),u=meuAberto(c.id),v=V(u.vid),f=S.form;const moto=v.tipo==='moto';
+  if(!f.km)return erro('#sErr','Informe o KM do painel.');
+  if(f.km<u.saida.km)return erro('#sErr','O KM de chegada não pode ser menor que o de saída ('+nf(u.saida.km)+' km).');
+  if(f.km-u.saida.km>1500)return erro('#sErr','Mais de 1.500 km numa viagem. Confira se digitou certo.');
+  if(!cheio(f,moto))return erro('#sErr','Faltam fotos. São 5 obrigatórias, iguais às da saída.');
+  if(!f.comb)return erro('#sErr','Informe o combustível.');
+  if(f.avaria===undefined)return erro('#sErr','Diga se teve algum problema na viagem.');
+  if(f.avaria&&!f.avariaTxt)return erro('#sErr','Descreva o problema.');
+  if(!f.entrega)return erro('#sErr','Informe o tipo de entrega.');
+  if(!f.recebeu)return erro('#sErr','Informe quem recebeu o veículo.');
+  if(f.entrega==='outro'&&!f.localTxt)return erro('#sErr','Diga onde o veículo ficou.');
+  u.chegada={ts:Date.now(),km:f.km,fotos:f.fotos,comb:f.comb,avaria:!!f.avaria,avariaTxt:f.avariaTxt||'',local:f.entrega==='outro'?f.localTxt:f.entrega==='sede'?'Sede da ACB':'Com '+f.recebeu,entrega:ENT_TXT[f.entrega],recebeu:f.recebeu};
+  v.km=f.km;v.ultimoPor=c.nome;v.ultimoEm=u.chegada.ts;v.recebeu=f.recebeu;
+  if(!salvar()){u.chegada=null;return}
+  S.tela='home';S.form={};render();toast('Chegada registrada. Obrigado!')}
+});
+document.addEventListener('change',async e=>{
+ const t=e.target;
+ if(t.dataset.foto&&t.files[0]){guardaCampos();try{S.form.fotos[t.dataset.foto]=await reduz(t.files[0])}catch(x){toast('Não consegui ler a foto. Tente de novo.');return}const y=window.scrollY;render();window.scrollTo(0,y)}
+ if(t.id==='fVeic'){S.filtroV=t.value;render()}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='sKm'||e.target.id==='cKm'){const t=e.target;const d=t.value.replace(/\D/g,'').slice(0,7);t.value=d?nf(Number(d)):''}
+ if(e.target.id==='sKm'){const v=V(S.form.vid);const k=kmN(e.target.value);const box=$('#kmAviso');if(!box)return;box.innerHTML=k>v.km?'<div class="alerta">O painel está '+nf(k-v.km)+' km acima do último registro. Isso será informado à Diretoria como uso sem registro.</div>':k&&k<v.km?'<div class="alerta r">Menor que o último registro. Confira o painel.</div>':''}
+ if(e.target.id==='cKm'){const u=meuAberto(D.sessao.cid);const k=kmN(e.target.value);const box=$('#kmRodado');if(box)box.textContent=k>=u.saida.km?'Você rodou '+nf(k-u.saida.km)+' km nesta viagem.':''}
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const id=e.target.id;
+ if(id==='fLogin'){const nome=$('#lNome').value.trim(),email=$('#lEmail').value.trim().toLowerCase();if(nome.length<3||!/^\S+@\S+\.\S+$/.test(email)){toast('Informe nome e e-mail.');return}
+  let c=D.condutores.find(x=>x.email===email);if(!c){c={id:'c'+uid(),nome,email,cnh:null,criadoEm:Date.now()};D.condutores.push(c)}
+  D.sessao={tipo:'cond',cid:c.id};S.tela='home';salvar();render()}
+ if(id==='fCnh'){const c=C(D.sessao.cid);const num=$('#cNum').value.replace(/\D/g,'');const cat=(document.querySelector('#cCat .on')||{}).dataset?.cat;const val=$('#cVal').value;
+  if(num.length!==11)return erro('#cErr','O número de registro tem 11 dígitos.');
+  if(!cat)return erro('#cErr','Escolha a categoria.');
+  if(!val)return erro('#cErr','Informe a validade.');
+  if(!$('#cDec').checked)return erro('#cErr','Marque a declaração.');
+  c.cnh={num,cat,val};salvar();S.tela='home';render();toast(diasCNH(c)<0?'CNH salva. Ela está vencida: procure a Diretoria.':'CNH salva.')}
+ if(id==='fVeicNovo'){const p=$('#nPlaca').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(p))return erro('#nErr','Placa inválida. Use o formato ABC1D23 ou ABC1234.');
+  if(D.veiculos.some(v=>v.placa===p))return erro('#nErr','Essa placa já está cadastrada.');
+  if(!$('#nModelo').value.trim())return erro('#nErr','Informe o modelo.');
+  D.veiculos.push({id:'v'+uid(),placa:p,modelo:$('#nModelo').value.trim(),tipo:$('#nTipo').value,prop:$('#nProp').value,cor:$('#nCor').value.trim()||'–',km:Number($('#nKm').value)||0,ultimoPor:'',ultimoEm:Date.now()});salvar();render();toast('Veículo cadastrado.')}
+});
+carregar();render();
+}
+</script>
+
+</body>
+</html>
