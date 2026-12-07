@@ -1,6 +1,6 @@
 // Frota ACB - service worker (deixa o app instalável e abrindo sem internet)
 // A CADA PUBLICAÇÃO, suba o número abaixo (frota-v2, frota-v3...). Sem isso o celular pode ficar na versão antiga.
-const CACHE = 'frota-v5';
+const CACHE = 'frota-v6';
 const CORE = ['./', './index.html', './manifest.json', './logo-acb.png',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 // Programas do banco de dados (Firebase). Ficam guardados para o app abrir sem internet.
@@ -34,7 +34,7 @@ self.addEventListener('fetch', e => {
   // Página: rede primeiro (sempre a versão mais nova); sem internet, abre a cópia guardada
   if (req.mode === 'navigate' || req.destination === 'document') {
     e.respondWith(
-      fetch(req).then(resp => {
+      fetch(req.url, { cache: 'no-cache' }).then(resp => {
         if (resp && resp.ok) { const copy = resp.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {}); }
         return resp;
       }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))

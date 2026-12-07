@@ -406,7 +406,11 @@ function render(){
  $('#app').innerHTML=h;window.scrollTo(0,0);status();
 }
 function telaSemBanco(){return '<main class="narrow"><div class="card" style="margin-top:40px"><h2>Frota ACB</h2><p>O banco de dados ainda não foi configurado nesta versão. Fale com a Diretoria de Projetos.</p></div></main>'}
-function heroLogin(){return '<section class="login-hero"><div class="lg"><img src="logo-acb.png" alt="ACB" onerror="this.outerHTML=\'<span class=logo-alt style=width:58px;height:58px>ACB</span>\'"><div style="font-weight:700;color:#bfe3cc;font-size:14px">Associação Cristã de Base<br>Crato, Ceará</div></div><h2>Controle de uso dos veículos</h2><p>Saída e chegada registradas em menos de 2 minutos, com KM, fotos e conferência da CNH.</p><div class="road">'+plate('PNY5I42')+'</div></section>'}
+function heroLogin(){return '<section class="login-hero"><div class="lg"><img src="logo-acb.png" alt="ACB" onerror="this.outerHTML=\'<span class=logo-alt style=width:58px;height:58px>ACB</span>\'"><div style="font-weight:700;color:#bfe3cc;font-size:14px">Associação Cristã de Base<br>Crato, Ceará</div></div><h2>Controle de uso dos veículos</h2><p>Saída e chegada registradas em menos de 2 minutos, com KM, fotos e conferência da CNH.</p><div class="road">'+placasData()+'</div></section>'}
+/* placas da entrada: final = dia, mês e ano de hoje (ex.: ACB1A07, ACB1A12, ACB1A26) */
+function placasData(){const d=new Date(),p=n=>String(n).padStart(2,'0');return [p(d.getDate()),p(d.getMonth()+1),p(d.getFullYear()%100)].map(x=>plate('ACB1A'+x)).join('')}
+/* vira o dia com o app aberto: troca as placas sozinho, como um calendário */
+let DIA_PLACA=isoDia(Date.now());setInterval(()=>{const h=isoDia(Date.now());if(h===DIA_PLACA)return;DIA_PLACA=h;const r=document.querySelector('.login-hero .road');if(r)r.innerHTML=placasData()},60000);
 function telaLogin(){
  const m=S.form.modo||'entrar';let f='';
  if(m==='entrar')f='<form id="fLogin"><label class="f" for="lEmail">E-mail institucional</label><input id="lEmail" type="email" autocomplete="email" autocapitalize="none" placeholder="nome'+DOMINIO+'" value="'+esc(S.form.email||'')+'"><label class="f" for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password"><div id="lErr"></div><div style="margin-top:16px"><button class="btn" type="submit">Entrar</button></div></form><button class="link" data-a="modo" data-id="criar">Primeiro acesso? Criar minha senha</button><br><button class="link" data-a="modo" data-id="esqueci">Esqueci a senha</button>';
