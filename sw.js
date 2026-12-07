@@ -1,11 +1,13 @@
 // Frota ACB - service worker (deixa o app instalável e abrindo sem internet)
 // A CADA PUBLICAÇÃO, suba o número abaixo (frota-v2, frota-v3...). Sem isso o celular pode ficar na versão antiga.
-const CACHE = 'frota-v1';
+const CACHE = 'frota-v5';
 const CORE = ['./', './index.html', './manifest.json', './logo-acb.png',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+// Programas do banco de dados (Firebase). Ficam guardados para o app abrir sem internet.
+const SDK = ['app', 'auth', 'firestore'].map(n => 'https://www.gstatic.com/firebasejs/10.14.1/firebase-' + n + '-compat.js');
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE).then(() => c.addAll(SDK).catch(() => {}))).catch(() => {}));
   self.skipWaiting();
 });
 
@@ -21,6 +23,11 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Programas do Firebase: usa a cópia guardada (o número da versão está no endereço, então não mudam)
+  if (SDK.includes(req.url)) {
+    e.respondWith(caches.match(req).then(r => r || fetch(req).then(resp => { if (resp && resp.ok) { const copy = resp.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return resp; })));
+    return;
+  }
   // Só cuida dos arquivos da própria Frota. Firebase e outros sites vão sempre pela rede.
   if (url.origin !== location.origin || !url.pathname.startsWith(new URL('./', self.registration.scope).pathname)) return;
 
