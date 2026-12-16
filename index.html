@@ -311,7 +311,7 @@ async function entrou(user){
  try{const d=await db.collection('diretoria').doc(em).get();EH_DIR=d.exists;DIR_NOME=d.exists?(d.data().nome||''):'';localStorage.setItem('frota_dir_'+user.uid,EH_DIR?(DIR_NOME||'1'):'')}
  catch(e){const g=localStorage.getItem('frota_dir_'+user.uid);EH_DIR=!!g;DIR_NOME=g&&g!=='1'?g:''}
  D.sessao=EH_DIR?{tipo:'dir'}:{tipo:'cond',cid:user.uid};S={tela:'home',aba:'geral',form:{}};
- ouvir();registrarAparelho();render();
+ ouvir();registrarAparelho();render();RASC.volta();
 }
 function vejaBloqueio(){if(!USER||vejaBloqueio.on)return;vejaBloqueio.on=1;const em=USER.email.toLowerCase(),uid=USER.uid;db.collection('bloqueados').doc(em).get({source:'server'}).then(d=>{vejaBloqueio.on=0;if(d.exists){localStorage.setItem('frota_bl_'+uid,'1');auth.signOut().then(()=>toast('Seu acesso à Frota foi bloqueado pela Diretoria. Fale com a Diretoria de Projetos.'))}}).catch(()=>{vejaBloqueio.on=0})}
 /* A Diretoria cria a conta usando uma segunda conexão, para não sair da própria conta. Nenhuma senha é gravada no banco. */
@@ -545,7 +545,7 @@ function telaSaida(c){
 }
 function txtPrev(v,km){const c=calcCusto(v,km);return 'Custo estimado da viagem: <b>'+brl(c.valor)+'</b><br><small>'+contaCusto(km,c)+'. É só uma noção: o valor real muda com a estrada, a carga e o jeito de dirigir.</small>'}
 function telaChegada(c){
- const u=meuAberto(c.id);if(!u){S.tela='home';return telaInicio(c)}const v=V(u.vid);const f=S.form;const moto=v.tipo==='moto';
+ const u=meuAberto(c.id);if(!u){if(S.form&&S.form._volta&&Date.now()-S.form._volta<20000){setTimeout(()=>{if(S.tela==='chegada')render()},1500);return '<p class="hint" style="padding:30px 0;text-align:center">Carregando a sua viagem…</p>'}S.tela='home';return telaInicio(c)}const v=V(u.vid);const f=S.form;const moto=v.tipo==='moto';
  let h='<button class="link" data-a="home">← Voltar</button><h2>Registrar chegada</h2><div class="card" style="display:flex;gap:12px;align-items:center">'+plate(v.placa)+'<div><b>'+esc(v.modelo)+'</b><div class="hint">Saiu '+dth(u.saida.ts)+' com '+nf(u.saida.km)+' km</div></div></div>';
  h+='<div class="step"><b>1</b>KM no painel agora</div><div class="card"><div class="kmbox"><input id="cKm" type="text" inputmode="numeric" autocomplete="off" maxlength="9" value="'+(f.km?nf(f.km):'')+'" placeholder="'+nf(u.saida.km)+'"><span>km</span></div><div id="kmRodado" class="hint">'+(f.km>u.saida.km?'Você rodou <b>'+nf(f.km-u.saida.km)+' km</b> nesta viagem.<div class="custo-box">Custo estimado de combustível: <b>'+brl(calcCusto(v,f.km-u.saida.km).valor)+'</b><br><small>'+contaCusto(f.km-u.saida.km,calcCusto(v,f.km-u.saida.km))+'</small></div>':'')+'</div></div>';
  h+='<div class="step"><b>2</b>Fotos na chegada</div><div class="fotos">'+slots(moto)+'</div>';
@@ -775,7 +775,7 @@ const IA={m:null,p:null,
  VEIC:[407,408,436,468,475,479,511,535,555,561,569,573,581,586,609,627,654,656,661,665,670,675,717,734,751,757,779,803,817,864,866,867,874],
  MOTO:[518],
  lib(){if(window.tf)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})},
- carrega(){if(this.m)return Promise.resolve(this.m);if(!this.p)this.p=(async()=>{await this.lib();const m=await tf.loadLayersModel('https://storage.googleapis.com/tfjs-models/tfjs/mobilenet_v1_0.50_224/model.json');tf.tidy(()=>m.predict(tf.zeros([1,224,224,3])));this.m=m;return m})().catch(e=>{this.p=null;throw e});return this.p},
+ carrega(){if(this.m)return Promise.resolve(this.m);if(!this.p)this.p=(async()=>{await this.lib();try{await tf.setBackend('cpu');await tf.ready()}catch(e){}const m=await tf.loadLayersModel('https://storage.googleapis.com/tfjs-models/tfjs/mobilenet_v1_0.50_224/model.json');tf.tidy(()=>m.predict(tf.zeros([1,224,224,3])));this.m=m;return m})().catch(e=>{this.p=null;throw e});return this.p},
  /* devolve {ok:true|false, p:probabilidade} ou null se não deu para conferir */
  async confere(cv,moto){let m;try{m=await Promise.race([this.carrega(),new Promise((_,no)=>setTimeout(()=>no(new Error('demorou')),moto===undefined?20000:15000))])}catch(e){console.warn('IA indisponível',e);return null}
   try{const p=tf.tidy(()=>m.predict(tf.browser.fromPixels(cv).resizeBilinear([224,224]).toFloat().div(127.5).sub(1).expandDims()).dataSync());let s=0;this.VEIC.forEach(i=>s+=p[i]);if(moto)this.MOTO.forEach(i=>s+=p[i]);return {ok:s>=.2,p:Math.round(s*100)/100}}catch(e){console.warn('IA falhou',e);return null}}
@@ -800,10 +800,18 @@ function hashImg(cv){const c=document.createElement('canvas');c.width=17;c.heigh
  for(let r=0;r<16;r++)for(let k=0;k<16;k++){const i=(r*17+k)*4,a=d[i]*.3+d[i+1]*.59+d[i+2]*.11,z=d[i+4]*.3+d[i+5]*.59+d[i+6]*.11;b=(b<<1)|(a>z?1:0);if(++n%4===0){h+=b.toString(16);b=0}}return h}
 function difHash(a,b){if(!a||!b||a.length!==b.length)return 999;let n=0;for(let i=0;i<a.length;i++){let x=parseInt(a[i],16)^parseInt(b[i],16);while(x){n+=x&1;x>>=1}}return n}
 /* prepara a foto: reduz, carimba data/hora e junta os dados da conferência */
-function prepFoto(file,slot,moto){return new Promise((ok,no)=>{const at=Date.now();const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const ex=exifHora(fr.result);const url=URL.createObjectURL(file);const im=new Image();im.onerror=no;im.onload=async()=>{
- const M=slot==='frente'?1024:720;const k=Math.min(1,M/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
- const h=hashImg(cv);let ia;if(slot==='frente'){const r=await IA.confere(cv,moto);if(r&&!r.ok){URL.revokeObjectURL(url);return ok({recusa:true,p:r.p})}ia=r?r.p:'sem'}x.fillStyle='#0008';x.fillRect(0,cv.height-26,cv.width,26);x.fillStyle='#fff';x.font='15px Arial';x.fillText(new Date().toLocaleString('pt-BR'),8,cv.height-8);
- const c={at,ex:ex||null,lm:file.lastModified||null,h};if(ia!==undefined)c.ia=ia;ok({img:cv.toDataURL('image/jpeg',.6),c})};im.src=url};fr.readAsArrayBuffer(file)})}
+/* abre a foto gastando pouca memória: já reduz na leitura quando o navegador permite */
+async function abreFoto(file){
+ if(window.createImageBitmap){try{const b=await createImageBitmap(file,{imageOrientation:'from-image',resizeWidth:1600,resizeQuality:'medium'});if(b&&b.width)return {img:b,w:b.width,h:b.height,fim:()=>b.close&&b.close()}}catch(e){}}
+ return await new Promise((ok,no)=>{const url=URL.createObjectURL(file);const im=new Image();im.onerror=e=>{URL.revokeObjectURL(url);no(e)};im.onload=()=>ok({img:im,w:im.naturalWidth,h:im.naturalHeight,fim:()=>{URL.revokeObjectURL(url);im.src=''}});im.src=url})}
+async function prepFoto(file,slot,moto){const at=Date.now();
+ let ex=null;try{ex=exifHora(await file.slice(0,262144).arrayBuffer())}catch(e){}
+ const F=await abreFoto(file);
+ const M=slot==='frente'?1024:720;const k=Math.min(1,M/Math.max(F.w,F.h));const cv=document.createElement('canvas');cv.width=Math.round(F.w*k);cv.height=Math.round(F.h*k);const x=cv.getContext('2d');x.drawImage(F.img,0,0,cv.width,cv.height);F.fim();
+ const h=hashImg(cv);let ia;if(slot==='frente'){const r=await IA.confere(cv,moto);if(r&&!r.ok){cv.width=cv.height=0;return {recusa:true,p:r.p}}ia=r?r.p:'sem'}
+ x.fillStyle='#0008';x.fillRect(0,cv.height-26,cv.width,26);x.fillStyle='#fff';x.font='15px Arial';x.fillText(new Date().toLocaleString('pt-BR'),8,cv.height-8);
+ const c={at,ex:ex||null,lm:file.lastModified||null,h};if(ia!==undefined)c.ia=ia;const img=cv.toDataURL('image/jpeg',.6);cv.width=cv.height=0;return {img,c}}
+
 const NOME_SLOT={frente:'frente',tr:'traseira',le:'lateral esquerda',ld:'lateral direita',extra:'capô/painel'};
 function tempoTxt(ms){const m=Math.round(ms/60000);if(m<60)return m+' min';const h=Math.round(m/60);if(h<48)return h+' h';return Math.round(h/24)+' dias'}
 /* alertas de uma viagem: [{n:'bad'|'info', t:'texto'}] */
@@ -830,6 +838,24 @@ async function agendaPlacas(){if(PL_RODANDO||!navigator.onLine)return;PL_RODANDO
  if(mudou&&S.aba==='usos'&&!$('#modal')){const y=window.scrollY;render();window.scrollTo(0,y)}}
 function placaTxt(r,placa){if(!r)return '<span class="hint">Conferindo…</span>';if(r.r==='confere')return '<span class="chip ok">Confere</span> lida: '+esc(r.lida);if(r.r==='diferente')return '<span class="chip bad">Diferente</span> lida: <b>'+esc(r.lida)+'</b>, esperado '+esc(placa);return '<span class="chip mute">Não deu para ler</span>'}
 
+/* ---------- rascunho da retirada/chegada ----------
+   Alguns celulares fecham a página do app enquanto a câmera está aberta (para liberar memória).
+   Por isso, cada foto e cada campo preenchido ficam guardados no aparelho até o registro ser concluído. */
+const RASC={db:null,
+ abre(){if(this.db)return Promise.resolve(this.db);return new Promise((ok,no)=>{try{const r=indexedDB.open('frota-rascunho',1);r.onupgradeneeded=()=>r.result.createObjectStore('r');r.onsuccess=()=>{this.db=r.result;ok(this.db)};r.onerror=()=>no(r.error)}catch(e){no(e)}})},
+ async op(modo,fn){const db=await this.abre();return new Promise((ok,no)=>{const t=db.transaction('r',modo);const q=fn(t.objectStore('r'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})},
+ chave(){return USER?USER.uid:''},
+ guarda(){if(!USER||!D||!D.sessao||D.sessao.tipo!=='cond'||(S.tela!=='saida'&&S.tela!=='chegada'))return;try{if(document.getElementById('sKm')||document.getElementById('cKm'))guardaCampos()}catch(e){}
+  const f=Object.assign({},S.form);delete f.conferindo;const d={tela:S.tela,form:f,ts:Date.now(),cid:D.sessao.cid};this.op('readwrite',st=>st.put(d,this.chave())).catch(e=>console.warn('rascunho',e))},
+ apaga(){if(!USER)return;this.op('readwrite',st=>st.delete(this.chave())).catch(()=>{})},
+ async volta(){if(!USER||!D.sessao||D.sessao.tipo!=='cond')return;let d;try{d=await this.op('readonly',st=>st.get(this.chave()))}catch(e){return}
+  if(!d||d.cid!==D.sessao.cid||Date.now()-d.ts>12*3600e3||(d.tela!=='saida'&&d.tela!=='chegada')){if(d)this.apaga();return}
+  for(let i=0;i<120&&!(PRONTO.veiculos&&PRONTO.condutores&&PRONTO.usos);i++)await new Promise(r=>setTimeout(r,250));if(!(PRONTO.veiculos&&PRONTO.condutores&&PRONTO.usos))return;
+  if(d.tela==='chegada'&&!meuAberto(D.sessao.cid)){this.apaga();return}
+  if(S.tela!=='home')return;S.tela=d.tela;S.form=d.form||{fotos:{}};S.form.fotos=S.form.fotos||{};S.form._volta=Date.now();render();
+  const n=Object.keys(S.form.fotos).length;toast('Continuando '+(d.tela==='saida'?'a retirada':'a chegada')+' de onde você parou'+(n?' ('+n+' foto'+(n>1?'s':'')+' já guardada'+(n>1?'s':'')+')':'')+'.')}
+};
+let RASC_T=null;function rascunhoDepois(){clearTimeout(RASC_T);RASC_T=setTimeout(()=>RASC.guarda(),400)}
 /* ---------- ações ---------- */
 function toast(t){const o=document.querySelector('.toast');if(o)o.remove();const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
 function erro(sel,t){const e=$(sel);if(e){e.innerHTML='<div class="alerta r">'+t+'</div>';e.scrollIntoView({block:'center',behavior:'smooth'})}}
@@ -840,6 +866,7 @@ function chipFotos(u){return alertasFotos(u).some(a=>a.n==='bad')?' <span class=
 function cheio(f,moto){return ['frente','tr','le','ld','extra'].every(k=>f.fotos&&f.fotos[k])}
 
 document.addEventListener('click',e=>{
+ rascunhoDepois();
  const b=e.target.closest('[data-a],[data-cat],[data-agua],[data-comb],[data-av],[data-ent]');if(!b)return;
  if(b.dataset.cat){document.querySelectorAll('#cCat button').forEach(x=>x.classList.toggle('on',x===b));return}
  if(b.dataset.agua){guardaCampos();S.form.agua=b.dataset.agua;render();$('#sAgua').scrollIntoView({block:'center'});return}
@@ -858,10 +885,10 @@ document.addEventListener('click',e=>{
  if(a==='modo'){const em=$('#lEmail');S.form={modo:b.dataset.id,email:em?em.value.trim():''};render()}
  if(a==='reenviar'){USER.sendEmailVerification().then(()=>toast('Link enviado de novo para '+USER.email)).catch(e=>toast(msgAuth(e)))}
  if(a==='jaConfirmei'){USER.reload().then(async()=>{if(auth.currentUser.emailVerified){await auth.currentUser.getIdToken(true);entrou(auth.currentUser)}else toast('Ainda não aparece como confirmado. Abra o link do e-mail e tente de novo.')}).catch(e=>toast(msgAuth(e)))}
- if(a==='home'){S.tela='home';S.form={};render()}
+ if(a==='home'){RASC.apaga();S.tela='home';S.form={};render()}
  if(a==='cnh'){S.tela='cnh';render()}
- if(a==='saida'){iaPrepara();S.tela='saida';S.form={fotos:{}};render()}
- if(a==='chegada'){iaPrepara();S.tela='chegada';S.form={fotos:{}};render()}
+ if(a==='saida'){S.tela='saida';S.form={fotos:{}};render();RASC.guarda()}
+ if(a==='chegada'){S.tela='chegada';S.form={fotos:{}};render();RASC.guarda()}
  if(a==='veh'){S.form={fotos:{},vid:b.dataset.id};render();const k=$('#sKm');if(k)k.closest('.card').scrollIntoView({block:'center'})}
  if(a==='trocar'){S.form={fotos:{}};render()}
  if(a==='aba'){S.aba=b.dataset.id;render()}
@@ -898,7 +925,7 @@ document.addEventListener('click',e=>{
   D.usos.push({id:uid(),vid:v.id,cid:c.id,saida:{ts:Date.now(),km:f.km,kmAnterior:v.km,fotos:f.fotos,conf:f.conf||{},agua:moto?'':f.agua,comb:f.comb,usoDe:f.usoDe,usoAte:f.usoAte,destino:f.destino,projeto:f.projeto,kmPrev:f.kmPrev||null,obs:f.km>v.km?'KM do painel maior que o último registro.':''},chegada:null});
   const ant=v.km;v.km=f.km;
   if(!salvar()){D.usos.pop();v.km=ant;return}
-  S.tela='home';S.form={};render();toast('Saída registrada. Boa viagem!')}
+  RASC.apaga();S.tela='home';S.form={};render();toast('Saída registrada. Boa viagem!')}
  if(a==='salvarChegada'){guardaCampos();const c=C(D.sessao.cid),u=meuAberto(c.id),v=V(u.vid),f=S.form;const moto=v.tipo==='moto';
   if(!f.km)return erro('#sErr','Informe o KM do painel.');
   if(f.km<u.saida.km)return erro('#sErr','O KM de chegada não pode ser menor que o de saída ('+nf(u.saida.km)+' km).');
@@ -913,19 +940,21 @@ document.addEventListener('click',e=>{
   u.chegada={ts:Date.now(),km:f.km,fotos:f.fotos,conf:f.conf||{},comb:f.comb,avaria:!!f.avaria,avariaTxt:f.avariaTxt||'',local:f.entrega==='outro'?f.localTxt:f.entrega==='sede'?'Sede da ACB':'Com '+f.recebeu,entrega:ENT_TXT[f.entrega],recebeu:f.recebeu,custo:calcCusto(v,f.km-u.saida.km)};
   v.km=f.km;v.ultimoPor=c.nome;v.ultimoEm=u.chegada.ts;v.recebeu=f.recebeu;
   if(!salvar()){u.chegada=null;return}
-  S.tela='home';S.form={};render();toast('Chegada registrada. Você rodou '+nf(u.chegada.km-u.saida.km)+' km, custo estimado '+brl(u.chegada.custo.valor)+'. Obrigado!')}
+  RASC.apaga();S.tela='home';S.form={};render();toast('Chegada registrada. Você rodou '+nf(u.chegada.km-u.saida.km)+' km, custo estimado '+brl(u.chegada.custo.valor)+'. Obrigado!')}
 });
 document.addEventListener('change',async e=>{
  const t=e.target;
- if(t.dataset.foto&&t.files[0]){guardaCampos();const k=t.dataset.foto;if(k==='frente'){S.form.conferindo=1;const y0=window.scrollY;render();window.scrollTo(0,y0)}
+ if(!t.dataset.foto)rascunhoDepois();
+ if(t.dataset.foto&&t.files[0]){guardaCampos();RASC.guarda();const k=t.dataset.foto;if(k==='frente'){S.form.conferindo=1;const y0=window.scrollY;render();window.scrollTo(0,y0)}
   try{const r=await prepFoto(t.files[0],k,ehMoto());S.form.conferindo=0;
    if(r.recusa){S.form.recusas=(S.form.recusas||0)+1;S.form.recusou=1;delete S.form.fotos[k];if(S.form.conf)delete S.form.conf[k];toast('Essa foto não parece ser de um veículo. Tire a foto da frente de novo.')}
    else{if(k==='frente'){S.form.recusou=0;if(S.form.recusas)r.c.recusas=S.form.recusas}S.form.fotos[k]=r.img;(S.form.conf=S.form.conf||{})[k]=r.c}}
-  catch(x){S.form.conferindo=0;toast('Não consegui ler a foto. Tente de novo.');const y1=window.scrollY;render();window.scrollTo(0,y1);return}const y=window.scrollY;render();window.scrollTo(0,y)}
+  catch(x){S.form.conferindo=0;toast('Não consegui ler a foto. Tente de novo.');const y1=window.scrollY;render();window.scrollTo(0,y1);return}t.value='';const y=window.scrollY;render();window.scrollTo(0,y);RASC.guarda()}
  if(t.id==='fVeic'){S.filtroV=t.value;render()}
  if(t.id==='fProj'){S.filtroP=t.value;render()}
 });
 document.addEventListener('input',e=>{
+ rascunhoDepois();
  if(e.target.id==='sKm'||e.target.id==='cKm'||e.target.id==='sPrev'){const t=e.target;const d=t.value.replace(/\D/g,'').slice(0,7);t.value=d?nf(Number(d)):''}
  if(e.target.id==='sKm'){const v=V(S.form.vid);const k=kmN(e.target.value);const box=$('#kmAviso');if(!box)return;box.innerHTML=k>v.km?'<div class="alerta">O painel está '+nf(k-v.km)+' km acima do último registro. Isso será informado à Diretoria como uso sem registro.</div>':k&&k<v.km?'<div class="alerta r">Menor que o último registro. Confira o painel.</div>':''}
  if(e.target.id==='sPrev'){const box=$('#prevCusto');const k=kmN(e.target.value);if(box&&k)box.innerHTML=txtPrev(V(S.form.vid),k)}

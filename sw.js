@@ -1,6 +1,6 @@
 // Frota ACB - service worker (deixa o app instalável e abrindo sem internet)
 // A CADA PUBLICAÇÃO, suba o número abaixo (frota-v2, frota-v3...). Sem isso o celular pode ficar na versão antiga.
-const CACHE = 'frota-v13';
+const CACHE = 'frota-v14';
 const CORE = ['./', './index.html', './manifest.json', './logo-acb.png',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 // Programas do banco de dados (Firebase). Ficam guardados para o app abrir sem internet.
